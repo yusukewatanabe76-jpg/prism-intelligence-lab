@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 80 80" fill="none">
+  <path d="M40 8L70 66H10L40 8Z" stroke="rgba(27,42,74,0.3)" stroke-width="2"/>
+  <line x1="54" y1="32" x2="72" y2="22" stroke="#4A7BF7" stroke-width="2.5" opacity="0.9"/>
+  <line x1="56" y1="40" x2="74" y2="38" stroke="#7C5CFC" stroke-width="2.5" opacity="0.9"/>
+  <line x1="56" y1="48" x2="72" y2="56" stroke="#F0A030" stroke-width="2.5" opacity="0.9"/>
+</svg>
