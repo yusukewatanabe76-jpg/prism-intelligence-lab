@@ -297,7 +297,7 @@ function ContactForm() {
   const loadTimeRef = useRef(Date.now());
   const update = (k) => (e) => setForm(p => ({ ...p, [k]: e.target.value }));
   const [sending, setSending] = useState(false);
-  const FORM_ENDPOINT = "https://formspree.io/f/PLACEHOLDER"; // TODO: Formspreeでフォーム作成後にIDを差し替え
+  const FORM_ENDPOINT = "https://formspree.io/f/xeerqogp";
   const handleSubmit = async (e) => {
     e.preventDefault(); setError("");
     if (form._hp) { setSubmitted(true); return; }
