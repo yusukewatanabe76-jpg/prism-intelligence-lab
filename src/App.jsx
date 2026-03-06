@@ -296,14 +296,25 @@ function ContactForm() {
   const [error, setError] = useState("");
   const loadTimeRef = useRef(Date.now());
   const update = (k) => (e) => setForm(p => ({ ...p, [k]: e.target.value }));
-  const handleSubmit = (e) => {
+  const [sending, setSending] = useState(false);
+  const FORM_ENDPOINT = "https://formspree.io/f/PLACEHOLDER"; // TODO: Formspreeでフォーム作成後にIDを差し替え
+  const handleSubmit = async (e) => {
     e.preventDefault(); setError("");
     if (form._hp) { setSubmitted(true); return; }
     if (Date.now() - loadTimeRef.current < 3000) { setError("送信が早すぎます。もう少しお待ちください。"); return; }
     if (!form.name || !form.email || !form.type || !form.detail) { setError("必須項目を入力してください。"); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) { setError("メールアドレスの形式を確認してください。"); return; }
     if ((form.detail.match(/https?:\/\//g) || []).length >= 3) { setError("本文にURLが多すぎます。"); return; }
-    console.log("Form submitted:", form); setSubmitted(true);
+    setSending(true);
+    try {
+      const res = await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ name: form.name, email: form.email, company: form.company, type: form.type, stage: form.stage, budget: form.budget, message: form.detail }),
+      });
+      if (res.ok) { setSubmitted(true); } else { setError("送信に失敗しました。時間をおいて再度お試しください。"); }
+    } catch { setError("通信エラーが発生しました。ネットワークを確認してください。"); }
+    setSending(false);
   };
   const S = { width: "100%", padding: "11px 14px", borderRadius: 8, border: `1px solid ${C.cloud}`, fontFamily: "'Outfit', sans-serif", fontSize: 14, color: C.navy, background: "white", outline: "none", transition: "border-color 0.3s" };
   const L = { fontFamily: "'Outfit', sans-serif", fontSize: 12, fontWeight: 500, color: C.slate, marginBottom: 6, display: "block" };
@@ -359,7 +370,7 @@ function ContactForm() {
         <textarea style={{...S, minHeight:110, resize:"vertical", lineHeight:1.7}} value={form.detail} onChange={update("detail")} required placeholder={"現在の課題や、ご相談されたい内容をお書きください。\n例：月次決算に10日かかっており、AI活用で短縮したい"} onFocus={e=>e.target.style.borderColor=C.prismBlue} onBlur={e=>e.target.style.borderColor=C.cloud} />
       </div>
       {error && <div style={{ padding:"10px 14px", borderRadius:8, background:`${C.prismAmber}12`, border:`1px solid ${C.prismAmber}30`, fontFamily:"'Outfit', sans-serif", fontSize:13, color:C.prismAmber }}>{error}</div>}
-      <button type="submit" style={{ padding:"13px 28px", border:"none", borderRadius:8, cursor:"pointer", background:`linear-gradient(135deg, ${C.prismBlue}, ${C.prismViolet})`, color:"white", fontFamily:"'Outfit', sans-serif", fontWeight:500, fontSize:15, boxShadow:"0 4px 20px rgba(74,123,247,0.25)", transition:"transform 0.3s" }}>送信する →</button>
+      <button type="submit" disabled={sending} style={{ padding:"13px 28px", border:"none", borderRadius:8, cursor: sending ? "wait" : "pointer", background: sending ? C.slate : `linear-gradient(135deg, ${C.prismBlue}, ${C.prismViolet})`, color:"white", fontFamily:"'Outfit', sans-serif", fontWeight:500, fontSize:15, boxShadow: sending ? "none" : "0 4px 20px rgba(74,123,247,0.25)", transition:"all 0.3s", opacity: sending ? 0.7 : 1 }}>{sending ? "送信中..." : "送信する →"}</button>
       <p style={{ fontFamily:"'Outfit', sans-serif", fontSize:11, color:C.silver, lineHeight:1.6, textAlign:"center" }}>送信いただいた情報は、ご相談対応の目的にのみ使用いたします。</p>
     </form>
   );
